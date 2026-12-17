@@ -47,7 +47,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && npm install -g pm2 \
     && rm -rf /var/lib/apt/lists/*
 
-# 3. Install Docker CLI, Podman, Buildah, QEMU User Static & GitHub CLI (gh)
+# 3. Install Docker CLI, Podman, Buildah, QEMU User Binfmt & GitHub CLI (gh)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     docker.io \
     docker-buildx \
@@ -55,7 +55,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     buildah \
     fuse-overlayfs \
     uidmap \
-    qemu-user-static \
+    qemu-user-binfmt \
     && mkdir -p -m 755 /etc/apt/keyrings \
     && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
     && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
