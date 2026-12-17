@@ -47,10 +47,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && npm install -g pm2 \
     && rm -rf /var/lib/apt/lists/*
 
-# 3. Install Docker CLI & Docker Buildx
+# 3. Install Docker CLI, Podman, Buildah, QEMU User Static & GitHub CLI (gh)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     docker.io \
     docker-buildx \
+    podman \
+    buildah \
+    fuse-overlayfs \
+    uidmap \
+    qemu-user-static \
+    && mkdir -p -m 755 /etc/apt/keyrings \
+    && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
+    && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
+    && apt-get update && apt-get install -y --no-install-recommends gh \
     && rm -rf /var/lib/apt/lists/*
 
 # 4. Install GitLab Runner & Gitea Actions Runner (act_runner) binaries
@@ -66,6 +76,7 @@ RUN ARCH=$(dpkg --print-architecture) \
 # 5. Buat user 'runner' dengan akses sudo tanpa password & grup docker
 RUN useradd -m -s /bin/bash runner \
     && echo "runner ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers \
+    && usermod --add-subuids 100000-165535 --add-subgids 100000-165535 runner \
     && groupadd -f docker \
     && usermod -aG docker runner \
     && echo 'export LANG=en_US.UTF-8' >> /home/runner/.bashrc \

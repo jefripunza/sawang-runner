@@ -4,6 +4,7 @@ services:
     container_name: sawang-runner
     restart: unless-stopped
     pull_policy: always
+    privileged: true
     volumes:
       # Persistensi data runner agar tidak hilang saat container restart / recreate
       - runner_data:/home/runner/runners
