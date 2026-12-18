@@ -65,8 +65,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && mkdir -p /etc/containers \
     && printf '[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n' > /etc/containers/containers.conf \
     && printf '[storage]\ndriver = "vfs"\n' > /etc/containers/storage.conf \
-    && printf '#!/bin/sh\nif [ "$(id -u)" -ne 0 ]; then\n    exec sudo -E /usr/bin/podman "$@"\nfi\nexec /usr/bin/podman "$@"\n' > /usr/local/bin/podman \
-    && printf '#!/bin/sh\nif [ "$(id -u)" -ne 0 ]; then\n    exec sudo -E /usr/bin/buildah "$@"\nfi\nexec /usr/bin/buildah "$@"\n' > /usr/local/bin/buildah \
+    && printf '#!/bin/sh\nif [ "$(id -u)" -ne 0 ]; then\n    exec sudo -E env BUILDAH_ISOLATION=chroot /usr/bin/podman "$@"\nfi\nexec env BUILDAH_ISOLATION=chroot /usr/bin/podman "$@"\n' > /usr/local/bin/podman \
+    && printf '#!/bin/sh\nif [ "$(id -u)" -ne 0 ]; then\n    exec sudo -E env BUILDAH_ISOLATION=chroot /usr/bin/buildah "$@"\nfi\nexec env BUILDAH_ISOLATION=chroot /usr/bin/buildah "$@"\n' > /usr/local/bin/buildah \
     && chmod +x /usr/local/bin/podman /usr/local/bin/buildah \
     && rm -rf /var/lib/apt/lists/*
 
@@ -82,7 +82,7 @@ RUN ARCH=$(dpkg --print-architecture) \
 
 # 5. Buat user 'runner' dengan akses sudo tanpa password & grup docker
 RUN useradd -m -s /bin/bash runner \
-    && echo "runner ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers \
+    && echo "runner ALL=(ALL) NOPASSWD:SETENV:ALL" >> /etc/sudoers \
     && usermod --add-subuids 100000-165535 --add-subgids 100000-165535 runner \
     && groupadd -f docker \
     && usermod -aG docker runner \
