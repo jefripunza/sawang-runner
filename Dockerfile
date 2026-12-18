@@ -10,6 +10,7 @@ ENV LC_ALL=en_US.UTF-8
 ENV HOME=/home/runner
 ENV PM2_HOME=/home/runner/.pm2
 ENV RUNNER_ALLOW_RUNASROOT=1
+ENV BUILDAH_ISOLATION=chroot
 
 # 1. Install dependensi dasar Linux, locales (UTF-8 untuk btop), dan runtime libraries
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -61,6 +62,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
     && apt-get update && apt-get install -y --no-install-recommends gh \
+    && mkdir -p /etc/containers \
+    && printf '[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n' > /etc/containers/containers.conf \
+    && printf '[storage]\ndriver = "overlay"\n\n[storage.options.overlay]\nmount_program = "/usr/bin/fuse-overlayfs"\n' > /etc/containers/storage.conf \
+    && printf '#!/bin/sh\nif [ "$(id -u)" -ne 0 ]; then\n    exec sudo -E /usr/bin/podman "$@"\nfi\nexec /usr/bin/podman "$@"\n' > /usr/local/bin/podman \
+    && printf '#!/bin/sh\nif [ "$(id -u)" -ne 0 ]; then\n    exec sudo -E /usr/bin/buildah "$@"\nfi\nexec /usr/bin/buildah "$@"\n' > /usr/local/bin/buildah \
+    && chmod +x /usr/local/bin/podman /usr/local/bin/buildah \
     && rm -rf /var/lib/apt/lists/*
 
 # 4. Install GitLab Runner & Gitea Actions Runner (act_runner) binaries
